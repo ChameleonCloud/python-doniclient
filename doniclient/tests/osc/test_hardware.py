@@ -301,11 +301,27 @@ class TestHardwareSet(TestHardware, metaclass=TestHardwareSetMeta):
         super().setUp()
         self.cmd = hardware_cli.UpdateHardware(self.app, None)
 
+    def test_dry_run(self):
+        self.hardware_mock.get.return_value = {"uuid": FAKE_HARDWARE_UUID}
+        parser = self.cmd.get_parser("openstack hardware set")
+        args = [FAKE_HARDWARE_UUID, "--dry-run", "--cpu_arch", "aarch64"]
+        self.cmd.take_action(parser.parse_args(args))
+        self.hardware_mock.update.assert_not_called()
+        self.assertIn("aarch64", self.log.output)
+
 
 class TestHardwareUnset(TestHardware, metaclass=TestHardwareSetMeta):
     def setUp(self):
         super().setUp()
         self.cmd = hardware_cli.UnsetHardware(self.app, None)
+
+    def test_dry_run(self):
+        self.hardware_mock.get.return_value = {"uuid": FAKE_HARDWARE_UUID}
+        parser = self.cmd.get_parser("openstack hardware unset")
+        args = [FAKE_HARDWARE_UUID, "--dry-run", "--cpu_arch"]
+        self.cmd.take_action(parser.parse_args(args))
+        self.hardware_mock.update.assert_not_called()
+        self.assertIn("/properties/cpu_arch", self.log.output)
 
 
 class TestHardwareSync(TestHardware):

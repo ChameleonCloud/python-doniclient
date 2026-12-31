@@ -387,6 +387,11 @@ class UpdateHardware(CreateOrUpdateParser, HardwarePatchCommand):
             raise ex
         uuid = data["uuid"]
         patch = self.get_patch(parsed_args)
+
+        if parsed_args.dry_run:
+            LOG.warning("Dry run for %s: %s", uuid, patch)
+            return
+
         try:
             hw_client.update(uuid, patch)
         except HttpError as ex:
